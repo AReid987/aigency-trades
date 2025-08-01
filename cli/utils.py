@@ -1,7 +1,10 @@
 import questionary
 from typing import List, Optional, Tuple, Dict
+from rich.console import Console
 
 from cli.models import AnalystType
+
+console = Console()
 
 ANALYST_ORDER = [
     ("Market Analyst", AnalystType.MARKET),
@@ -28,7 +31,14 @@ def get_ticker() -> str:
         console.print("\n[red]No ticker symbol provided. Exiting...[/red]")
         exit(1)
 
-    return ticker.strip().upper()
+    # Sanitize ticker symbol to remove path-problematic characters
+    sanitized_ticker = ticker.strip().upper()
+    # Remove leading slashes and other problematic characters
+    sanitized_ticker = sanitized_ticker.lstrip('/')
+    # Replace any remaining slashes with underscores
+    sanitized_ticker = sanitized_ticker.replace('/', '_')
+    
+    return sanitized_ticker
 
 
 def get_analysis_date() -> str:
@@ -239,14 +249,42 @@ def select_deep_thinking_agent(provider) -> str:
 
     return choice
 
+def get_provider_key(display_name: str) -> str:
+    """Map display name to provider key for thinking agent selection."""
+    provider_mapping = {
+        "Gemini API": "google",
+        "Openrouter": "openrouter", 
+        "Groq": "openai",
+        "Cerebras": "openai",
+        "Mistral": "openai",
+        "Cloudflare": "openai",
+        "Chutes": "openai",
+        "VoidAI": "openai",
+        "Together AI": "openai",
+        "Huggingface": "openai",
+        "Github Models API": "openai",
+        "Anthropic": "anthropic",
+        "Ollama": "ollama",
+    }
+    return provider_mapping.get(display_name, "openai")
+
+
 def select_llm_provider() -> tuple[str, str]:
-    """Select the OpenAI api url using interactive selection."""
-    # Define OpenAI api options with their corresponding endpoints
+    """Select the LLM provider using interactive selection."""
+    # Define LLM provider options with their corresponding endpoints
     BASE_URLS = [
-        ("OpenAI", "https://api.openai.com/v1"),
-        ("Anthropic", "https://api.anthropic.com/"),
-        ("Google", "https://generativelanguage.googleapis.com/v1"),
+        ("Gemini API", "https://generativelanguage.googleapis.com/v1"),
         ("Openrouter", "https://openrouter.ai/api/v1"),
+        ("Groq", "https://api.groq.com/openai/v1"),
+        ("Cerebras", "https://api.cerebras.ai/v1"),
+        ("Mistral", "https://api.mistral.ai/v1"),
+        ("Cloudflare", "https://api.cloudflare.com/client/v4/ai/v1"),
+        ("Chutes", "https://api.chutes.ai/v1"),
+        ("VoidAI", "https://api.voidai.com/v1"),
+        ("Together AI", "https://api.together.xyz/v1"),
+        ("Huggingface", "https://api-inference.huggingface.co/v1"),
+        ("Github Models API", "https://models.inference.ai.azure.com"),
+        ("Anthropic", "https://api.anthropic.com/"),
         ("Ollama", "http://localhost:11434/v1"),        
     ]
     
@@ -267,7 +305,7 @@ def select_llm_provider() -> tuple[str, str]:
     ).ask()
     
     if choice is None:
-        console.print("\n[red]no OpenAI backend selected. Exiting...[/red]")
+        console.print("\n[red]No LLM provider selected. Exiting...[/red]")
         exit(1)
     
     display_name, url = choice

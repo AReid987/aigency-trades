@@ -1,0 +1,1 @@
+I am unable to proceed because there is no data for the ticker symbol 'QN'. If you provide a valid ticker symbol, I can continue with the analysis.

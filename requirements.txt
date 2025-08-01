@@ -24,3 +24,8 @@ rich
 questionary
 langchain_anthropic
 langchain-google-genai
+langchain-groq
+langchain-mistralai
+langchain-cohere
+langchain-together
+langchain-community

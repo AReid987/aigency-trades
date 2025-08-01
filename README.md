@@ -119,9 +119,26 @@ You will also need the FinnHub API for financial data. All of our code is implem
 export FINNHUB_API_KEY=$YOUR_FINNHUB_API_KEY
 ```
 
-You will need the OpenAI API for all the agents.
+You will need API keys for your chosen LLM provider. The framework supports multiple providers:
+
+**For Gemini (default):**
+```bash
+export GOOGLE_API_KEY=$YOUR_GOOGLE_API_KEY
+```
+
+**For OpenAI:**
 ```bash
 export OPENAI_API_KEY=$YOUR_OPENAI_API_KEY
+```
+
+**For Anthropic:**
+```bash
+export ANTHROPIC_API_KEY=$YOUR_ANTHROPIC_API_KEY
+```
+
+**For other providers (Groq, Openrouter, etc.):**
+```bash
+export OPENAI_API_KEY=$YOUR_PROVIDER_API_KEY  # Most providers use OpenAI-compatible format
 ```
 
 ### CLI Usage
@@ -150,15 +167,15 @@ An interface will appear showing results as they load, letting you track the age
 
 ### Implementation Details
 
-We built TradingAgents with LangGraph to ensure flexibility and modularity. We utilize `o1-preview` and `gpt-4o` as our deep thinking and fast thinking LLMs for our experiments. However, for testing purposes, we recommend you use `o4-mini` and `gpt-4.1-mini` to save on costs as our framework makes **lots of** API calls.
+We built TradingAgents with LangGraph to ensure flexibility and modularity. The framework supports multiple LLM providers including Gemini (default), OpenAI, Anthropic, Groq, Openrouter, and many others. We utilize `gemini-1.5-pro` and `gemini-1.5-flash` as our default deep thinking and fast thinking LLMs. However, you can configure any supported provider and model. For testing purposes, we recommend using faster, cost-effective models as our framework makes **lots of** API calls.
 
 ### Python Usage
 
-To use TradingAgents inside your code, you can import the `tradingagents` module and initialize a `TradingAgentsGraph()` object. The `.propagate()` function will return a decision. You can run `main.py`, here's also a quick example:
+To use TradingAgents inside your code, you can import the `moneymagents` module and initialize a `TradingAgentsGraph()` object. The `.propagate()` function will return a decision. You can run `main.py`, here's also a quick example:
 
 ```python
-from tradingagents.graph.trading_graph import TradingAgentsGraph
-from tradingagents.default_config import DEFAULT_CONFIG
+from moneymagents.graph.trading_graph import TradingAgentsGraph
+from moneymagents.default_config import DEFAULT_CONFIG
 
 ta = TradingAgentsGraph(debug=True, config=DEFAULT_CONFIG.copy())
 
@@ -167,18 +184,26 @@ _, decision = ta.propagate("NVDA", "2024-05-10")
 print(decision)
 ```
 
-You can also adjust the default configuration to set your own choice of LLMs, debate rounds, etc.
+You can also adjust the default configuration to set your own choice of LLM providers, models, debate rounds, etc.
 
 ```python
-from tradingagents.graph.trading_graph import TradingAgentsGraph
-from tradingagents.default_config import DEFAULT_CONFIG
+from moneymagents.graph.trading_graph import TradingAgentsGraph
+from moneymagents.default_config import DEFAULT_CONFIG
 
-# Create a custom config
+# Create a custom config for OpenAI
 config = DEFAULT_CONFIG.copy()
-config["deep_think_llm"] = "gpt-4.1-nano"  # Use a different model
-config["quick_think_llm"] = "gpt-4.1-nano"  # Use a different model
+config["llm_provider"] = "openai"  # Switch to OpenAI
+config["backend_url"] = "https://api.openai.com/v1"
+config["deep_think_llm"] = "gpt-4o"  # Use a different model
+config["quick_think_llm"] = "gpt-4o-mini"  # Use a different model
 config["max_debate_rounds"] = 1  # Increase debate rounds
 config["online_tools"] = True # Use online tools or cached data
+
+# Or use Groq for faster inference
+# config["llm_provider"] = "groq"
+# config["backend_url"] = "https://api.groq.com/openai/v1"
+# config["deep_think_llm"] = "llama-3.1-70b-versatile"
+# config["quick_think_llm"] = "llama-3.1-8b-instant"
 
 # Initialize with custom config
 ta = TradingAgentsGraph(debug=True, config=config)
@@ -190,7 +215,23 @@ print(decision)
 
 > For `online_tools`, we recommend enabling them for experimentation, as they provide access to real-time data. The agents' offline tools rely on cached data from our **Tauric TradingDB**, a curated dataset we use for backtesting. We're currently in the process of refining this dataset, and we plan to release it soon alongside our upcoming projects. Stay tuned!
 
-You can view the full list of configurations in `tradingagents/default_config.py`.
+You can view the full list of configurations in `moneymagents/default_config.py`.
+
+### Supported LLM Providers
+
+The framework supports the following LLM providers:
+- **Gemini** (default): Google's Gemini models
+- **OpenAI**: GPT models including GPT-4, GPT-3.5, etc.
+- **Anthropic**: Claude models
+- **Groq**: Fast inference with Llama and other models
+- **Openrouter**: Access to multiple models through one API
+- **Cerebras**: High-performance inference
+- **Mistral**: Mistral AI models
+- **Together AI**: Various open-source models
+- **Huggingface**: Inference endpoints
+- **Github Models**: GitHub's model offerings
+- **Ollama**: Local model inference
+- And many more OpenAI-compatible providers
 
 ## Contributing
 

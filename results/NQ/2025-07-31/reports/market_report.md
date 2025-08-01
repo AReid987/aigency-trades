@@ -1,0 +1,1 @@
+Okay, I will analyze NQ. First, I need to retrieve the stock data for NQ. What is the start date and end date for the analysis?
