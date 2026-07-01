@@ -6,6 +6,18 @@ from contextlib import contextmanager
 from typing import Annotated
 import os
 import re
+import logging
+
+# Try to import crawl4ai fallback functions
+try:
+    from .reddit_crawl4ai import (
+        fetch_company_news_crawl4ai_sync,
+        fetch_global_news_crawl4ai_sync
+    )
+    CRAWL4AI_AVAILABLE = True
+except ImportError:
+    CRAWL4AI_AVAILABLE = False
+    logging.warning("crawl4ai fallback not available. Install crawl4ai for web scraping fallback.")
 
 ticker_to_company = {
     "AAPL": "Apple",
@@ -62,26 +74,51 @@ def fetch_top_from_category(
     ] = "reddit_data",
 ):
     base_path = data_path
+    category_path = os.path.join(base_path, category)
+    
+    # Check if local data directory exists and has files
+    if not os.path.exists(category_path) or not os.listdir(category_path):
+        logging.warning(f"Local Reddit data not found at {category_path}. Attempting crawl4ai fallback.")
+        
+        if CRAWL4AI_AVAILABLE:
+            try:
+                if "company" in category and query:
+                    # Use company-specific crawling
+                    return fetch_company_news_crawl4ai_sync(
+                        ticker=query,
+                        date=date,
+                        max_limit=max_limit
+                    )
+                else:
+                    # Use global news crawling
+                    return fetch_global_news_crawl4ai_sync(
+                        date=date,
+                        max_limit=max_limit
+                    )
+            except Exception as e:
+                logging.error(f"crawl4ai fallback failed: {e}")
+                return []
+        else:
+            logging.error("No local data and crawl4ai not available. Cannot fetch Reddit data.")
+            return []
 
     all_content = []
 
-    if max_limit < len(os.listdir(os.path.join(base_path, category))):
+    if max_limit < len(os.listdir(category_path)):
         raise ValueError(
             "REDDIT FETCHING ERROR: max limit is less than the number of files in the category. Will not be able to fetch any posts"
         )
 
-    limit_per_subreddit = max_limit // len(
-        os.listdir(os.path.join(base_path, category))
-    )
+    limit_per_subreddit = max_limit // len(os.listdir(category_path))
 
-    for data_file in os.listdir(os.path.join(base_path, category)):
+    for data_file in os.listdir(category_path):
         # check if data_file is a .jsonl file
         if not data_file.endswith(".jsonl"):
             continue
 
         all_content_curr_subreddit = []
 
-        with open(os.path.join(base_path, category, data_file), "rb") as f:
+        with open(os.path.join(category_path, data_file), "rb") as f:
             for i, line in enumerate(f):
                 # skip empty lines
                 if not line.strip():

@@ -48,6 +48,7 @@ dependencies = [
     "stockstats>=0.5.4",
     "typer>=0.9.0",
     "yfinance>=0.2.31",
+    "crawl4ai>=0.7.2",
 ]
 authors = [
     {name = "Antonio Reid", email = "read.musik@gmail.com"},

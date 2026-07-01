@@ -1,0 +1,1 @@
+I am sorry, but I am unable to retrieve the company's fundamental information at this time. The API calls resulted in "FileNotFoundError".

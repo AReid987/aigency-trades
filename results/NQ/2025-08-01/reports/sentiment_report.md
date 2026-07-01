@@ -1,1 +1,1 @@
-I am sorry, but I encountered an error when trying to retrieve the stock news. I will try again later.
+I am sorry, but I encountered an error while trying to retrieve the stock information from Reddit. I will try again.
